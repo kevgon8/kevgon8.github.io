@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PickSmart – Top Picks & Product Recommendations</title>
+<meta name="description" content="Honest, curated product recommendations across tech, home, lifestyle, and more. Find your next favorite thing.">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0ede6;
+    --muted: #888882;
+    --accent: #e8c547;
+    --accent-dim: rgba(232,197,71,0.12);
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,15,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    font-size: 14px; color: var(--muted);
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    font-size: 13px; font-weight: 600;
+    background: var(--accent); color: #000;
+    padding: 7px 16px; border-radius: 6px;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.88; }
+
+  /* HERO */
+  .hero {
+    max-width: 780px; margin: 0 auto;
+    padding: 5rem 1.5rem 4rem;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 0.5px solid rgba(232,197,71,0.25);
+    padding: 5px 14px; border-radius: 999px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800; letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p {
+    font-size: 17px; color: var(--muted);
+    max-width: 520px; margin: 0 auto 2rem;
+  }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    font-size: 15px; font-weight: 700;
+    padding: 12px 28px; border-radius: 8px;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text);
+    font-size: 15px; font-weight: 500;
+    padding: 12px 28px; border-radius: 8px;
+    border: 0.5px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.2); }
+
+  /* CATEGORIES */
+  .section { max-width: 1100px; margin: 0 auto; padding: 3rem 1.5rem; }
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: 1.75rem; font-weight: 700; letter-spacing: -0.5px;
+    margin-bottom: 2rem;
+  }
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .cat-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex; flex-direction: column; align-items: flex-start;
+    gap: 10px;
+  }
+  .cat-card:hover { border-color: rgba(255,255,255,0.2); background: var(--surface2); }
+  .cat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .cat-card h3 { font-size: 14px; font-weight: 600; }
+  .cat-card p { font-size: 12px; color: var(--muted); }
+
+  /* PRODUCT GRID */
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--border);
+    margin: 0 1.5rem;
+  }
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .product-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .product-card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .product-img {
+    width: 100%; height: 180px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .product-body { padding: 1rem 1.25rem 1.25rem; }
+  .product-tag {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .product-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; }
+  .product-body p { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .stars { font-size: 12px; color: var(--accent); }
+  .stars span { color: var(--muted); margin-left: 4px; }
+  .buy-btn {
+    font-size: 12px; font-weight: 600;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 0.5px solid rgba(232,197,71,0.3);
+    padding: 7px 16px; border-radius: 6px;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .buy-btn:hover { background: rgba(232,197,71,0.2); }
+
+  /* DISCLOSURE */
+  .disclosure {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin: 2rem 0 0;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+  .disclosure strong { color: var(--text); }
+
+  /* NEWSLETTER */
+  .newsletter-wrap {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    text-align: center;
+    margin: 3rem 0;
+  }
+  .newsletter-wrap h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+  .newsletter-wrap p { font-size: 14px; color: var(--muted); margin-bottom: 1.5rem; }
+  .newsletter-form { display: flex; gap: 10px; max-width: 420px; margin: 0 auto; }
+  .newsletter-form input {
+    flex: 1; padding: 10px 14px;
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 14px;
+    outline: none;
+  }
+  .newsletter-form input::placeholder { color: var(--muted); }
+  .newsletter-form input:focus { border-color: rgba(232,197,71,0.5); }
+  .newsletter-form button {
+    background: var(--accent); color: #000;
+    font-size: 14px; font-weight: 700;
+    padding: 10px 20px; border-radius: 8px;
+    border: none; cursor: pointer;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    font-size: 13px; color: var(--muted);
+  }
+  footer a { color: var(--muted); border-bottom: 0.5px solid var(--border); padding-bottom: 1px; }
+  footer a:hover { color: var(--text); }
+  .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-bottom: 1rem; flex-wrap: wrap; }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .hero { padding: 3rem 1.25rem 2.5rem; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-wrap { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Pick<span>Smart</span></div>
+  <div class="nav-links">
+    <a href="#picks">Top Picks</a>
+    <a href="#categories">Categories</a>
+    <a href="#about">About</a>
+  </div>
+  <a href="https://www.amazon.com/?tag=YOUR-ASSOCIATE-ID" class="nav-cta" target="_blank" rel="noopener">Shop Amazon →</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">✦ Curated recommendations</div>
+  <h1>Find products you'll <em>actually</em> love</h1>
+  <p>Honest picks across tech, home, lifestyle, and more — with direct links to Amazon so you can buy in seconds.</p>
+  <div class="hero-actions">
+    <a href="#picks" class="btn-primary">See Top Picks</a>
+    <a href="#categories" class="btn-secondary">Browse Categories</a>
+  </div>
+</header>
+
+<!-- CATEGORIES -->
+<hr class="divider">
+<section class="section" id="categories">
+  <p class="section-label">Browse by category</p>
+  <h2 class="section-title">What are you looking for?</h2>
+  <div class="categories">
+    <a href="https://www.amazon.com/s?k=tech+gadgets&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="cat-card">
+      <div class="cat-icon">💻</div>
+      <h3>Tech & Gadgets</h3>
+      <p>Laptops, earbuds, accessories</p>
+    </a>
+    <a href="https://www.amazon.com/s?k=home+essentials&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="cat-card">
+      <div class="cat-icon">🏠</div>
+      <h3>Home & Kitchen</h3>
+      <p>Appliances, decor, tools</p>
+    </a>
+    <a href="https://www.amazon.com/s?k=books&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="cat-card">
+      <div class="cat-icon">📚</div>
+      <h3>Books</h3>
+      <p>Bestsellers, nonfiction, fiction</p>
+    </a>
+    <a href="https://www.amazon.com/s?k=fitness+equipment&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="cat-card">
+      <div class="cat-icon">🏋️</div>
+      <h3>Fitness</h3>
+      <p>Gear, supplements, wearables</p>
+    </a>
+    <a href="https://www.amazon.com/s?k=gaming&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="cat-card">
+      <div class="cat-icon">🎮</div>
+      <h3>Gaming</h3>
+      <p>Controllers, headsets, chairs</p>
+    </a>
+    <a href="https://www.amazon.com/s?k=fashion&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="cat-card">
+      <div class="cat-icon">👕</div>
+      <h3>Fashion</h3>
+      <p>Clothing, shoes, accessories</p>
+    </a>
+  </div>
+</section>
+
+<!-- FEATURED PICKS -->
+<hr class="divider">
+<section class="section" id="picks">
+  <p class="section-label">Hand-picked for you</p>
+  <h2 class="section-title">Top picks right now</h2>
+  <div class="products">
+
+    <div class="product-card">
+      <div class="product-img">🎧</div>
+      <div class="product-body">
+        <p class="product-tag">Tech</p>
+        <h3>Sony WH-1000XM5 Headphones</h3>
+        <p>Industry-leading noise cancellation with 30-hour battery life. A must-have for work or travel.</p>
+        <div class="product-footer">
+          <div class="stars">★★★★★ <span>4.8 (12k+ reviews)</span></div>
+          <a href="https://www.amazon.com/s?k=Sony+WH-1000XM5&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="buy-btn">View on Amazon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">☕</div>
+      <div class="product-body">
+        <p class="product-tag">Home</p>
+        <h3>Nespresso Vertuo Pop Coffee Maker</h3>
+        <p>Barista-quality coffee at home in under 30 seconds. Compact, stylish, and incredibly easy to use.</p>
+        <div class="product-footer">
+          <div class="stars">★★★★★ <span>4.7 (8k+ reviews)</span></div>
+          <a href="https://www.amazon.com/s?k=Nespresso+Vertuo+Pop&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="buy-btn">View on Amazon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">📖</div>
+      <div class="product-body">
+        <p class="product-tag">Books</p>
+        <h3>Atomic Habits – James Clear</h3>
+        <p>The definitive guide to building good habits and breaking bad ones. One of the best self-improvement books ever written.</p>
+        <div class="product-footer">
+          <div class="stars">★★★★★ <span>4.9 (90k+ reviews)</span></div>
+          <a href="https://www.amazon.com/s?k=Atomic+Habits+James+Clear&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="buy-btn">View on Amazon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">🎮</div>
+      <div class="product-body">
+        <p class="product-tag">Gaming</p>
+        <h3>Logitech G Pro X Superlight 2</h3>
+        <p>Featherlight wireless gaming mouse at 60g. Buttery smooth sensor, zero compromise on performance.</p>
+        <div class="product-footer">
+          <div class="stars">★★★★★ <span>4.8 (5k+ reviews)</span></div>
+          <a href="https://www.amazon.com/s?k=Logitech+G+Pro+X+Superlight+2&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="buy-btn">View on Amazon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">💪</div>
+      <div class="product-body">
+        <p class="product-tag">Fitness</p>
+        <h3>Resistance Bands Set (11-piece)</h3>
+        <p>Full-body workout anywhere. Multiple resistance levels, stackable up to 150 lbs. Perfect for home gyms.</p>
+        <div class="product-footer">
+          <div class="stars">★★★★☆ <span>4.6 (22k+ reviews)</span></div>
+          <a href="https://www.amazon.com/s?k=resistance+bands+set&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="buy-btn">View on Amazon</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card">
+      <div class="product-img">🔦</div>
+      <div class="product-body">
+        <p class="product-tag">EDC</p>
+        <h3>Anker 10,000mAh Slim Power Bank</h3>
+        <p>Charges your phone 2–3 times in a package that fits in your pocket. USB-C + USB-A dual output.</p>
+        <div class="product-footer">
+          <div class="stars">★★★★★ <span>4.7 (40k+ reviews)</span></div>
+          <a href="https://www.amazon.com/s?k=Anker+10000mah+slim+power+bank&tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener" class="buy-btn">View on Amazon</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DISCLOSURE -->
+  <div class="disclosure">
+    <strong>Affiliate disclosure:</strong> PickSmart is a participant in the Amazon Services LLC Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.com. As an Amazon Associate I earn from qualifying purchases. This does not affect the price you pay.
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="section" id="about">
+  <div class="newsletter-wrap">
+    <h2>Get weekly picks in your inbox</h2>
+    <p>No spam. Just the best finds from Amazon, curated every week.</p>
+    <div class="newsletter-form">
+      <input type="email" placeholder="your@email.com">
+      <button type="button">Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-links">
+    <a href="#picks">Top Picks</a>
+    <a href="#categories">Categories</a>
+    <a href="https://www.amazon.com/?tag=YOUR-ASSOCIATE-ID" target="_blank" rel="noopener">Shop Amazon</a>
+    <a href="#about">About</a>
+  </div>
+  <p>© 2025 PickSmart · As an Amazon Associate I earn from qualifying purchases.</p>
+</footer>
+
+</body>
+</html>
